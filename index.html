@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Political Compass Calculator</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    max-width: 700px;
+    margin: 30px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  h1 { text-align: center; }
+  .question {
+    margin-bottom: 25px;
+  }
+  label {
+    display: block;
+    margin-top: 6px;
+  }
+  button {
+    background: #2c7ef7;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #1e63c9;
+  }
+  canvas {
+    display: block;
+    margin: 30px auto;
+    background: #e8e8e8;
+    border: 1px solid #ccc;
+  }
+  #resultText { text-align: center; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Political Compass Calculator</h1>
+  <form id="quizForm">
+    <!-- Questions -->
+  </form>
+  <div id="result"></div>
+</div>
+
+<script>
+const questions = [
+  // Economic
+  {text: "Government should regulate business to protect the public.", axis: "econ", value: -1},
+  {text: "A free market leads to the best outcomes.", axis: "econ", value: 1},
+  {text: "Taxes on the wealthy should be increased.", axis: "econ", value: -1},
+  {text: "Public healthcare should replace private insurance.", axis: "econ", value: -1},
+  {text: "Corporations should have minimal government interference.", axis: "econ", value: 1},
+  {text: "Welfare programs are necessary for a fair society.", axis: "econ", value: -1},
+  {text: "Trade unions harm the economy.", axis: "econ", value: 1},
+  {text: "Privatization improves efficiency.", axis: "econ", value: 1},
+  {text: "Public services should remain under government control.", axis: "econ", value: -1},
+  {text: "We should prioritize equality over profit.", axis: "econ", value: -1},
+  // Social
+  {text: "The state must maintain law and order even at the cost of freedom.", axis: "soc", value: 1},
+  {text: "Personal privacy is more important than national security.", axis: "soc", value: -1},
+  {text: "Traditional family values should be preserved.", axis: "soc", value: 1},
+  {text: "Same-sex marriage should be legal.", axis: "soc", value: -1},
+  {text: "Censorship is sometimes necessary to protect society.", axis: "soc", value: 1},
+  {text: "Religion should not influence government decisions.", axis: "soc", value: -1},
+  {text: "Authority should always be respected.", axis: "soc", value: 1},
+  {text: "People should be free to protest even during crises.", axis: "soc", value: -1},
+  {text: "Military service should be mandatory.", axis: "soc", value: 1},
+  {text: "Immigration enriches society.", axis: "soc", value: -1}
+];
+
+// Render questions
+const form = document.getElementById('quizForm');
+questions.forEach((q, i) => {
+  const div = document.createElement('div');
+  div.classList.add('question');
+  div.innerHTML = `<p><strong>Q${i+1}:</strong> ${q.text}</p>
+    <label><input type="radio" name="q${i}" value="2" required> Strongly Agree</label>
+    <label><input type="radio" name="q${i}" value="1"> Agree</label>
+    <label><input type="radio" name="q${i}" value="0"> Neutral</label>
+    <label><input type="radio" name="q${i}" value="-1"> Disagree</label>
+    <label><input type="radio" name="q${i}" value="-2"> Strongly Disagree</label>`;
+  form.appendChild(div);
+});
+
+const btn = document.createElement('button');
+btn.textContent = "Submit";
+btn.type = "button";
+form.appendChild(btn);
+
+btn.addEventListener('click', () => {
+  let econ = 0, soc = 0;
+  for (let i = 0; i < questions.length; i++) {
+    const val = parseInt(document.querySelector(`input[name="q${i}"]:checked`)?.value);
+    if (isNaN(val)) { alert("Please answer all questions."); return; }
+    if (questions[i].axis === "econ") econ += val * questions[i].value;
+    else soc += val * questions[i].value;
+  }
+
+  showResult(econ, soc);
+});
+
+function showResult(econ, soc) {
+  const resultDiv = document.getElementById('result');
+  resultDiv.innerHTML = `<canvas id="compass" width="400" height="400"></canvas>
+                         <p id="resultText"></p>`;
+
+  const ctx = document.getElementById('compass').getContext('2d');
+  // Draw axes
+  ctx.strokeStyle = "#000";
+  ctx.beginPath();
+  ctx.moveTo(200, 0); ctx.lineTo(200, 400);
+  ctx.moveTo(0, 200); ctx.lineTo(400, 200);
+  ctx.stroke();
+
+  // Draw quadrants labels
+  ctx.font = "14px Arial";
+  ctx.fillText("Left (Economic)", 40, 20);
+  ctx.fillText("Right (Economic)", 280, 20);
+  ctx.fillText("Authoritarian", 320, 120);
+  ctx.fillText("Libertarian", 320, 370);
+
+  // Normalize and plot point
+  const x = 200 + econ * 15; // scale multiplier
+  const y = 200 + soc * 15;
+  ctx.fillStyle = "red";
+  ctx.beginPath();
+  ctx.arc(x, y, 8, 0, 2*Math.PI);
+  ctx.fill();
+
+  // Describe result
+  let econText = econ < 0 ? "Left" : "Right";
+  let socText = soc < 0 ? "Libertarian" : "Authoritarian";
+  document.getElementById('resultText').textContent =
+    `You lean ${econText}-Economically and ${socText}-Socially.`;
+}
+</script>
+</body>
+</html>
